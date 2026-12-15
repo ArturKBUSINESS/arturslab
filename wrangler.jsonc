@@ -1,0 +1,9 @@
+{
+  // Tells Cloudflare to serve this repo as a static website.
+  "name": "arturlab",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  }
+}

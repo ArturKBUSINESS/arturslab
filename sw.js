@@ -1,0 +1,6 @@
+// Apex Kart offline cache: after one visit the game loads even if the network drops.
+const CACHE='apexkart-v1.0.0';
+const FILES=["./","css/app.css","fonts/archivo-latin-400-normal.woff2","fonts/archivo-latin-500-normal.woff2","fonts/archivo-latin-600-normal.woff2","fonts/archivo-latin-700-normal.woff2","fonts/big-shoulders-display-latin-700-normal.woff2","fonts/big-shoulders-display-latin-800-normal.woff2","fonts/big-shoulders-display-latin-900-normal.woff2","icons/icon-192.png","icons/icon-512.png","icons/icon.svg","index.html","js/audio.js","js/core.js","js/game.js","js/hud.js","js/items.js","js/kart.js","js/menu.js","js/physics.js","js/render.js","js/world.js","manifest.webmanifest","vendor/three.min.js"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return res})))});
