@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex Kart by Artur’s Lab</title>
+<meta name="claude:search" content="Apex Kart by Artur’s Lab is a 3D kart racing game that runs in the browser, with split-screen for one to four players on one computer and settings tuned for school Chromebooks. It has Grand Prix cups with points, quick races, versus multiplayer and time trials across six circuits with banked corners, Mario Kart-style hop drifting with mini-turbos, cartoon power-up boxes and a garage for colours, helmet, body, tyres and gearing. Under the arcade layer each kart runs real engine, clutch and tyre physics. Made by Artur K. for arturslab.com.">
+<meta name="description" content="Apex Kart by Artur’s Lab: free 3D kart racing in your browser for 1 to 4 players on one computer. Grand Prix cups, drifting with mini-turbos, power-up boxes and a kart garage. Runs on school Chromebooks.">
+<meta name="author" content="Artur K.">
+<meta property="og:title" content="Apex Kart by Artur’s Lab">
+<meta property="og:description" content="Split-screen 3D kart racing in your browser: Grand Prix cups, drifting, power-up boxes and a kart garage.">
+<meta property="og:url" content="https://arturslab.com/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f2c81f">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<canvas id="c" aria-label="Race view"></canvas>
+
+<!-- loading screen shown as the site opens -->
+<div id="boot" role="dialog" aria-label="Loading">
+  <div class="bootIn">
+    <p class="presents"><span class="mark" aria-hidden="true">AL</span>Artur’s Lab presents</p>
+    <h1 class="logo">Apex<br>Kart</h1>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bootBar"></i></div>
+    <p id="bootMsg">Loading</p>
+    <button id="bootGo" hidden>Press any key or click to start</button>
+  </div>
+  <p class="byline">Made by Artur K. for arturslab.com</p>
+</div>
+
+<div id="ui">
+  <aside class="panel">
+    <div class="top"><button class="back" id="uiBack">Back</button><span class="crumb" id="uiCrumb"></span></div>
+
+    <section class="scr" id="s-main">
+      <header class="mast"><p class="presents"><span class="mark" aria-hidden="true">AL</span>Artur’s Lab</p><h1>Apex<br>Kart</h1></header>
+      <nav class="mlist">
+        <button data-go="gp"><b>Grand Prix</b><span>Race a cup of three circuits for points</span></button>
+        <button data-go="quick"><b>Quick race</b><span>One race, your rules</span></button>
+        <button data-go="vs"><b>VS multiplayer</b><span>2 to 4 drivers on one computer</span></button>
+        <button data-go="tt"><b>Time trial</b><span>Chase your best lap, alone on track</span></button>
+        <button data-go="garage"><b>Garage</b><span>Paint and tune your kart</span></button>
+      </nav>
+      <nav class="mlist small">
+        <button data-go="settings"><b>Settings</b></button>
+        <button data-go="howto"><b>How to play</b></button>
+        <button data-go="credits"><b>Credits</b></button>
+      </nav>
+      <p class="foot">Made by Artur K. for <a href="https://arturslab.com" target="_blank" rel="noopener">arturslab.com</a></p>
+    </section>
+
+    <section class="scr" id="s-players">
+      <h2>How many drivers?</h2>
+      <div class="plates" id="sPlayers"></div>
+      <p class="note" id="plNote"></p>
+      <div id="split2"><h3>Two-player split</h3><div class="seg" id="sSplit2"></div></div>
+      <div class="next"><button class="pri" data-next>Next</button></div>
+    </section>
+
+    <section class="scr" id="s-class">
+      <h2>Pick a kart class</h2>
+      <div class="classes" id="sClass"></div>
+      <p class="note" id="classNote"></p>
+      <div class="next"><button class="pri" data-next>Next</button></div>
+    </section>
+
+    <section class="scr" id="s-garage">
+      <h2>Garage</h2>
+      <div id="garage">
+        <div class="gtabs" id="gTabs"></div>
+        <div class="gopt"><span>Kart colour</span><div class="swatch" id="gLiv"></div></div>
+        <div class="gopt"><span>Suit</span><div class="swatch" id="gSuit"></div></div>
+        <div class="gopt"><span>Helmet</span><div class="seg" id="gHelm"></div></div>
+        <div class="gopt"><span>Body</span><div class="seg" id="gBody"></div></div>
+        <div class="gopt"><span>Tyres</span><div class="seg" id="gTyre"></div></div>
+        <div class="gopt"><span>Gearing</span><div class="seg" id="gGear"></div></div>
+        <p class="note" id="gNote"></p>
+        <div class="stats" id="gStats"></div>
+      </div>
+      <div class="next"><button class="pri" data-next>Next</button></div>
+    </section>
+
+    <section class="scr" id="s-cup">
+      <h2>Pick a cup</h2>
+      <div class="cups" id="sCups"></div>
+      <div class="next"><button class="pri" data-next>Next</button></div>
+    </section>
+
+    <section class="scr" id="s-track">
+      <h2>Pick a circuit</h2>
+      <div class="maps" id="sTracks"></div>
+      <div class="next"><button class="pri" data-next>Next</button></div>
+    </section>
+
+    <section class="scr" id="s-rules">
+      <h2>Race rules</h2>
+      <div class="pair">
+        <div id="lapBox"><h3>Laps</h3><div class="step"><button id="lapM" aria-label="Fewer laps">−</button><output id="lapV">3</output><button id="lapP" aria-label="More laps">+</button></div></div>
+        <div><h3>Rivals</h3><div class="step"><button id="aiM" aria-label="Fewer rivals">−</button><output id="aiV">5</output><button id="aiP" aria-label="More rivals">+</button></div></div>
+      </div>
+      <h3>Rival pace</h3><div class="seg" id="sSkill"></div>
+      <div id="itemsBox"><h3>Power-up boxes</h3><div class="seg" id="sItems"></div></div>
+      <p class="note" id="rulesNote"></p>
+      <div class="next"><button class="pri go" data-next>Start race</button></div>
+    </section>
+
+    <section class="scr" id="s-settings">
+      <h2>Settings</h2>
+      <h3>Graphics</h3><div class="seg" id="sQual"></div><p class="note" id="qualNote"></p>
+      <div class="rows">
+        <div><label>Motion blur</label><div class="seg" id="sBlur"></div></div>
+        <div><label>Action-cam lens</label><div class="seg" id="sLens"></div></div>
+        <div><label>Camera motion</label><div class="seg" id="sShake"></div></div>
+        <div><label>Frame rate</label><div class="seg" id="sFps"></div></div>
+        <div><label for="sVol">Volume</label><input type="range" id="sVol" min="0" max="1" step="0.05"></div>
+      </div>
+      <h3>Driving</h3>
+      <div class="rows">
+        <div><label>Drift and turbos</label><div class="seg" id="sDrift"></div></div>
+        <div><label>Driving aids</label><div class="seg" id="sAids"></div></div>
+        <div><label>Gearbox</label><div class="seg" id="sGear"></div></div>
+        <div><label>Two-player split</label><div class="seg" id="sSplit2b"></div></div>
+      </div>
+      <p class="note">Driving aids stop wheelspin and brake lock-ups. Manual gears only matter for the six-speed Pro shifter.</p>
+      <h3>Saved data</h3><div class="seg" id="sReset"></div>
+    </section>
+
+    <section class="scr" id="s-howto">
+      <h2>How to play</h2>
+      <h3>Controls</h3>
+      <div class="scroll"><table class="ctl">
+        <tr><th>Driver</th><th>Throttle</th><th>Brake</th><th>Steer</th><th>Drift</th><th>Power-up</th><th>Gears</th></tr>
+        <tr><td>P1</td><td><kbd>W</kbd></td><td><kbd>S</kbd></td><td><kbd>A</kbd><kbd>D</kbd></td><td><kbd>L Shift</kbd></td><td><kbd>Space</kbd></td><td><kbd>Q</kbd><kbd>E</kbd></td></tr>
+        <tr><td>P2</td><td><kbd>↑</kbd></td><td><kbd>↓</kbd></td><td><kbd>←</kbd><kbd>→</kbd></td><td><kbd>R Ctrl</kbd></td><td><kbd>Enter</kbd></td><td><kbd>.</kbd><kbd>/</kbd></td></tr>
+        <tr><td>P3</td><td><kbd>I</kbd></td><td><kbd>K</kbd></td><td><kbd>J</kbd><kbd>L</kbd></td><td><kbd>;</kbd></td><td><kbd>H</kbd></td><td><kbd>U</kbd><kbd>O</kbd></td></tr>
+        <tr><td>P4</td><td><kbd>Num 8</kbd></td><td><kbd>Num 5</kbd></td><td><kbd>Num 4</kbd><kbd>Num 6</kbd></td><td><kbd>Num Enter</kbd></td><td><kbd>Num 0</kbd></td><td><kbd>Num 7</kbd><kbd>Num 9</kbd></td></tr>
+      </table></div>
+      <p class="note">Gamepads 1 to 4 drive P1 to P4: left stick steers, triggers are throttle and brake, the right bumper drifts, X, Y or the left bumper fires a power-up, and up and down on the d-pad change gear. <kbd>Esc</kbd> or Start pauses, <kbd>M</kbd> mutes. In menus, arrow keys or the d-pad move, Enter or A picks, Esc or B goes back.</p>
+      <h3>Drifting</h3>
+      <p class="note">Tap the drift button to hop. Keep it held while steering into a corner and the kart slides. Sparks turn blue, then orange, then purple the longer you hold it. Let go for a mini-turbo: the longer the slide, the bigger the boost.</p>
+      <h3>Power-ups</h3>
+      <div class="ilist" id="itemList"></div>
+      <details><summary>How the karts accelerate</summary><div class="eq" id="eq"></div></details>
+    </section>
+
+    <section class="scr" id="s-credits">
+      <h2>Credits</h2>
+      <p class="big">Designed and built by <b>Artur K.</b></p>
+      <p>An <b>Artur’s Lab</b> game. Play more at <a href="https://arturslab.com" target="_blank" rel="noopener">arturslab.com</a>.</p>
+      <h3>Built with</h3>
+      <p class="note">three.js r128 (MIT licence). Big Shoulders Display and Archivo typefaces (SIL Open Font Licence). Every sound is synthesised in the browser. No tracking, no ads and no accounts.</p>
+      <p class="note" id="offlineLink">No internet at school? <a href="dist/apex-kart-offline.html" download>Download the offline version</a>: one file you can open from a USB stick or the Files app.</p>
+      <p class="note">Version 1.0, December 2026.</p>
+    </section>
+  </aside>
+  <div class="stage"><div><b id="pvName"></b><p id="pvBlurb"></p></div></div>
+</div>
+
+<div id="hud"></div>
+<div class="ov" id="pause"><div class="card"><h2>Paused</h2><p>Press Esc or Start to keep racing.</p><div class="btns"><button class="pri" id="pRes">Resume</button><button id="pRst">Restart race</button><button id="pMenu">Quit to menu</button></div></div></div>
+<div class="ov" id="results"><div class="card">
+  <h2 id="rTitle">Results</h2>
+  <p id="rSub" class="sub"></p>
+  <div class="scroll"><table class="res"><thead><tr><th>Pos</th><th>Driver</th><th>Race time</th><th>Best lap</th><th id="rPtsH">Points</th></tr></thead><tbody id="rBody"></tbody></table></div>
+  <div id="rGP"><h3 id="rGPh">Cup standings</h3><div class="scroll"><table class="res"><thead><tr><th>Pos</th><th>Driver</th><th>Points</th></tr></thead><tbody id="rStand"></tbody></table></div></div>
+  <h3>Your acceleration</h3>
+  <div class="scroll"><table class="res"><thead><tr><th></th><th>Driver</th><th>0–50 km/h</th><th id="r100h">0–100 km/h</th><th>Top speed</th><th>Wheelspin at launch</th></tr></thead><tbody id="rAcc"></tbody></table></div>
+  <h3>Speed through your best lap</h3>
+  <canvas id="chart" width="1400" height="440"></canvas>
+  <div class="btns"><button class="pri" id="rAgain">Race again</button><button id="rMenu">Back to menu</button></div>
+</div></div>
+<div id="nogl"><div><b>3D is switched off</b>Apex Kart needs WebGL. Turn on hardware acceleration in your browser settings, or try another browser.</div></div>
+
+<script src="vendor/three.min.js"></script>
+<script>{const c=document.createElement("canvas");if(!window.THREE||!(c.getContext("webgl2")||c.getContext("webgl"))){document.getElementById("nogl").style.display="grid";document.getElementById("boot").style.display="none";window.__noGL=true}}</script>
+<script src="js/core.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/kart.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/items.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/game.js"></script>
+<script src="js/menu.js"></script>
+</body>
+</html>
